@@ -94,8 +94,8 @@ class EngineTests(unittest.TestCase):
 
     def test_extract_native(self):
         output = e.extract_text([self.a], self.out, mode="native")[0]
-        text = output.read_text()
-        self.assertIn("Página / cuadro 3", text)
+        text = output.read_text(encoding="utf-8")
+        self.assertIn("P\u00e1gina / cuadro 3", text)
         self.assertIn("Sin texto reconocido", text)
 
     def test_cancelled_does_not_create_output(self):
@@ -126,7 +126,7 @@ class EngineTests(unittest.TestCase):
         results = e.extract_text([path, pdf], self.out, mode="ocr", language="eng", dpi=200, psm=6)
         self.assertEqual(len(results), 2)
         for result in results:
-            self.assertIn("PDF MASTER 123", result.read_text().upper())
+            self.assertIn("PDF MASTER 123", result.read_text(encoding="utf-8").upper())
 
 
 if __name__ == "__main__":
