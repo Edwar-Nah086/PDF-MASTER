@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 from pathlib import Path
@@ -339,7 +340,9 @@ def convert_images(paths, directory, target_format="PNG", quality=85, max_edge=0
 
 
 def find_tesseract() -> str | None:
-    candidates = [os.environ.get("TESSERACT_PATH"), shutil.which("tesseract")]
+    base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
+    bundled = base / "tesseract" / ("tesseract.exe" if os.name == "nt" else "tesseract")
+    candidates = [os.environ.get("TESSERACT_PATH"), str(bundled), shutil.which("tesseract")]
     if os.name == "nt":
         for variable in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
             folder = os.environ.get(variable)
@@ -356,12 +359,20 @@ def _subprocess_options():
     return {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 
 
+def _ocr_environment(executable: str) -> dict[str, str]:
+    env = dict(os.environ)
+    data = Path(executable).resolve().parent / "tessdata"
+    if data.is_dir():
+        env["TESSDATA_PREFIX"] = str(data)
+    return env
+
+
 def tesseract_languages(executable: str | None = None) -> list[str]:
     executable = executable or find_tesseract()
     if not executable:
         return []
     try:
-        result = subprocess.run([executable, "--list-langs"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=12, **_subprocess_options())
+        result = subprocess.run([executable, "--list-langs"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=12, env=_ocr_environment(executable), **_subprocess_options())
         if result.returncode != 0:
             return []
         return [line.strip() for line in result.stdout.splitlines()[1:] if re.fullmatch(r"[\w\-/]+", line.strip()) and line.strip() != "osd"]
@@ -376,7 +387,7 @@ def _run_ocr(executable: str, image: Image.Image, language: str, psm: int, tempo
         rgb.info.clear()
         rgb.save(image_file, format="PNG")
     args = [executable, str(image_file), "stdout", "-l", language, "--psm", str(psm)]
-    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **_subprocess_options())
+    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=_ocr_environment(executable), **_subprocess_options())
     try:
         while True:
             check_cancel(cancel)

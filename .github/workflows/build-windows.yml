@@ -1,0 +1,69 @@
+name: PDF MASTER - Windows portable
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - requirements.txt
+      - packaging/**
+      - .github/workflows/build-windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install Tesseract
+        shell: pwsh
+        run: |
+          choco install tesseract -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Tesseract installation failed" }
+          $env:Path = "$env:ProgramFiles\Tesseract-OCR;$env:Path"
+          & "$env:ProgramFiles\Tesseract-OCR\tesseract.exe" --version
+      - name: Build and test portable application
+        shell: pwsh
+        run: ./packaging/build-windows.ps1
+      - name: Save Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDF-MASTER-Windows-x64
+          path: |
+            dist/PDF-MASTER-Windows-x64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PDF-MASTER-Windows-x64
+          path: package
+      - name: Publish release after successful tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            echo "v1.1.0 already exists; preserving the published release."
+          else
+            gh release create v1.1.0 package/PDF-MASTER-Windows-x64.zip package/SHA256SUMS.txt --target "$HEAD_SHA" --title "PDF MASTER 1.1.0 - Windows portable" --notes "Extract the complete PDF-MASTER folder and launch PDF-MASTER.exe. Python, PDF tools, and offline Spanish/English OCR are bundled. Windows x64. Unsigned executable. The executable passed its packaged smoke test before publication."
+          fi
