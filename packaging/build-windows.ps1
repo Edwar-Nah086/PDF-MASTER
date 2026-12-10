@@ -6,11 +6,16 @@ python -m pip install -r requirements.txt "pyinstaller>=6,<7"
 if ($LASTEXITCODE -ne 0) { throw "No se instalaron las dependencias." }
 python -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw "Las pruebas fallaron." }
-python -m PyInstaller --noconfirm --clean --onedir --windowed --name PDF-MASTER --collect-all pypdfium2 --collect-all pypdfium2_raw run.py
+python -m PyInstaller --noconfirm --clean --onedir --windowed --name PDF-MASTER --version-file packaging/windows-version.txt --collect-all pypdfium2 --collect-all pypdfium2_raw run.py
 if ($LASTEXITCODE -ne 0) { throw "No se pudo crear el ejecutable." }
 $target = Join-Path $PWD "dist\PDF-MASTER"
 $exe = Join-Path $target "PDF-MASTER.exe"
 if (-not (Test-Path $exe)) { throw "No se genero el EXE." }
+$info = (Get-Item $exe).VersionInfo
+if ($info.CompanyName -ne "Nah086" -or $info.ProductVersion -ne "1.1.1" -or $info.FileDescription -ne "PDF MASTER - Nah086") {
+    throw "No se incorporaron correctamente los datos del autor al ejecutable."
+}
+Write-Host "Metadatos de autor verificados: $($info.CompanyName) | $($info.ProductVersion)"
 
 # Package the OCR engine when it is installed on the build machine.
 # The engine is a third-party dependency, not a cloud service.
@@ -30,7 +35,8 @@ foreach ($lang in @("eng", "spa")) {
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/LICENSE" -OutFile (Join-Path $tessdata "LICENSE")
 $print = Join-Path $target "LEEME.txt"
 @"
-PDF MASTER - Edicion portatil para Windows x64
+PDF MASTER 1.1.1 - Edicion portatil para Windows x64
+Desarrollado por Nah086
 
 1. Extrae TODA la carpeta PDF-MASTER.
 2. Ejecuta PDF-MASTER.exe.
@@ -40,7 +46,8 @@ No necesitas instalar Python, ni Tesseract en el computador de destino.
 No se suben documentos. El OCR usa los modelos de espanol e ingles incluidos.
 Los archivos originales nunca se reemplazan.
 
-El ejecutable no cuenta con firma digital de editor.
+Nah086 es la firma de autor visible y la identidad declarada en los metadatos.
+El ejecutable no cuenta con firma digital de editor (certificado Authenticode).
 El codigo fuente y la documentacion estan en el repositorio PDF-MASTER.
 "@ | Set-Content -Encoding UTF8 $print
 python packaging/collect-licenses.py $target

@@ -62,8 +62,8 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
         shell: bash
         run: |
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            echo "v1.1.0 already exists; preserving the published release."
+          if gh release view v1.1.1 >/dev/null 2>&1; then
+            echo "v1.1.1 already exists; preserving the published release."
           else
-            gh release create v1.1.0 package/PDF-MASTER-Windows-x64.zip package/SHA256SUMS.txt --target "$HEAD_SHA" --title "PDF MASTER 1.1.0 - Windows portable" --notes "Extract the complete PDF-MASTER folder and launch PDF-MASTER.exe. Python, PDF tools, and offline Spanish/English OCR are bundled. Windows x64. Unsigned executable. The executable passed its packaged smoke test before publication."
+            gh release create v1.1.1 package/PDF-MASTER-Windows-x64.zip package/SHA256SUMS.txt --target "$HEAD_SHA" --title "PDF MASTER 1.1.1 - Windows portable" --notes "Extract the complete PDF-MASTER folder and launch PDF-MASTER.exe. Python, PDF tools, and offline Spanish/English OCR are bundled. Windows x64. Author: Nah086 (visible in the app and Windows file properties). Unsigned executable. The executable passed its packaged smoke test before publication."
           fi

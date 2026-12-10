@@ -10,7 +10,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, filedialog, messagebox
 
-from . import __version__, engine as e
+from . import __version__, __author__, engine as e
 
 BG = "#101827"
 SIDEBAR = "#0c1320"
@@ -132,7 +132,11 @@ class App(tk.Tk):
         self.label(privacy, "●   MODO LOCAL", 10, True, ACCENT).pack(anchor="w")
         self.label(privacy, "Sin cuentas · Sin nube\nLos archivos se quedan en tu PC.", 9, fg="#c3e9df",
                    justify="left", wraplength=190).pack(anchor="w", pady=(5, 0))
-        self.label(sidebar, f"Versión {__version__}   ·   Edwar", 9, fg=MUTED).pack(anchor="w", padx=20, pady=(0, 20))
+        signature = tk.Frame(sidebar, bg=SIDEBAR)
+        signature.pack(fill="x", padx=20, pady=(0, 20))
+        self.label(signature, "DESARROLLADO POR", 8, True, MUTED).pack(anchor="w")
+        self.label(signature, __author__, 17, True, ACCENT).pack(anchor="w", pady=(2, 1))
+        self.label(signature, f"Versión {__version__}", 9, fg=MUTED).pack(anchor="w")
 
         main = tk.Frame(self, bg=BG, padx=27, pady=20)
         main.pack(side="left", fill="both", expand=True)

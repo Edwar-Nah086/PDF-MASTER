@@ -1,6 +1,6 @@
 # PDF MASTER · Local Doc Kit
 
-**Tu caja de herramientas de documentos, sin nube.** Aplicación de escritorio de Edwar para procesar archivos directamente en el computador. No requiere cuenta ni ejecuta un servidor web.
+**Tu caja de herramientas de documentos, sin nube.** Aplicación de escritorio de Nah086 (Edwar) para procesar archivos directamente en el computador. No requiere cuenta ni ejecuta un servidor web.
 
 ## Herramientas
 
@@ -14,7 +14,7 @@
 
 La ventana incluye selección múltiple, reordenamiento, tamaño de archivo, configuración, progreso, cancelación, mensajes y apertura de la carpeta de resultados.
 
-## Windows sin instalar Python: edición portátil 1.1
+## Windows sin instalar Python: edición portátil 1.1.1
 
 La edición portátil reúne el ejecutable y sus dependencias locales. Cuando GitHub Actions termine la compilación y publique el paquete, se podrá descargar desde la sección **Releases** de este repositorio.
 
@@ -23,7 +23,7 @@ La edición portátil reúne el ejecutable y sus dependencias locales. Cuando Gi
 3. Abre `PDF-MASTER.exe`. Conserva las carpetas `_internal` y `tesseract` junto al ejecutable.
 4. Los documentos se procesan localmente, incluido el OCR en español e inglés.
 
-No necesita Python instalado. El ejecutable no está firmado digitalmente; verifica la procedencia de la descarga y el SHA-256 que acompaña el paquete. Si quieres recompilarlo, utiliza `packaging/build-windows.ps1` en una máquina de desarrollo Windows con Python 3.12 y Tesseract.
+No necesita Python instalado. La firma de autor Nah086 aparece en la interfaz y en las propiedades del ejecutable. No es una firma digital con certificado. El ejecutable no está firmado digitalmente; verifica la procedencia de la descarga y el SHA-256 que acompaña el paquete. Si quieres recompilarlo, utiliza `packaging/build-windows.ps1` en una máquina de desarrollo Windows con Python 3.12 y Tesseract.
 
 ## Instalación desde código fuente en Windows
 
